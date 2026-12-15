@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.example.gamereview.mapper.GameMapper">
+	
+	<!-- 키워드, 장르, 플랫폼 필터 -->
+	<sql id="gameFilter">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                G.GAME_NAME LIKE '%' || UPPER(#{keyword}) || '%'
+            </if>
+
+            <!-- 장르: 선택한 장르를 모두 가진 게임 (AND) -->
+            <if test="genreIds != null and !genreIds.isEmpty()">
+                AND (SELECT COUNT(*)
+                       FROM GAME_GENRE GG
+                      WHERE GG.GAME_ID = G.GAME_ID
+                        AND GG.GENRE_ID IN
+                        <foreach collection="genreIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+                    ) = #{genreCount}
+            </if>
+
+            <!-- 플랫폼: 선택한 플랫폼 중 하나라도 지원하는 게임 (OR) -->
+            <if test="platformIds != null and !platformIds.isEmpty()">
+                AND EXISTS (SELECT 1
+                              FROM GAME_PLATFORM GP
+                             WHERE GP.GAME_ID = G.GAME_ID
+                               AND GP.PLATFORM_ID IN
+                               <foreach collection="platformIds" item="id" open="(" separator="," close=")">#{id}</foreach>)
+            </if>
+        </where>
+    </sql>
+    
+    <!-- 장르, 플랫폼 문자열 합치기 + 평균 별점 표시 -->
+    <sql id="gameColumns">
+        (SELECT LISTAGG(GE.GENRE_NAME, ', ') WITHIN GROUP (ORDER BY GE.GENRE_ID)
+         FROM GAME_GENRE GG JOIN GENRE GE ON GG.GENRE_ID = GE.GENRE_ID
+         WHERE GG.GAME_ID = G.GAME_ID) GENRES,
+        (SELECT LISTAGG(P.PLATFORM_NAME, ', ') WITHIN GROUP (ORDER BY P.PLATFORM_ID)
+         FROM GAME_PLATFORM GP JOIN PLATFORM P ON GP.PLATFORM_ID = P.PLATFORM_ID
+         WHERE GP.GAME_ID = G.GAME_ID) PLATFORMS,
+        (SELECT NVL(ROUND(AVG(R.REVIEW_RATING), 1), 0)
+         FROM REVIEW R
+         WHERE R.GAME_ID = G.GAME_ID) AVG_RATING
+    </sql>
+    
+    
+    <!-- 메인 게임 목록 화면 조회 -->
+    <select id="selectGameList" parameterType="com.example.gamereview.dto.GameSearchDTO"
+    resultType="com.example.gamereview.dto.GameDTO">
+    	SELECT G.GAME_ID,
+    		   G.GAME_NAME,
+    		   (SELECT GI.IMAGE_FILE
+    		    FROM GAME_IMAGE GI
+    		    WHERE GI.GAME_ID = G.GAME_ID
+    		    AND GI.IMAGE_TYPE = 'MAIN') MAIN_IMG,
+    		    <include refid="gameColumns" />
+    	FROM GAME G
+    	<include refid="gameFilter" />
+    	<choose>
+    		<when test="'sort'=='rating'">
+    			ORDER BY AVG_RATING DESC, G.GAME_NAME ASC
+    		</when>
+    		<otherwise>
+    			ORDER BY G.GAME_NAME ASC
+    		</otherwise>
+    	</choose>
+    	OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+    
+    
+    <!-- 검색 조건에 맞는 게임 개수 조회 -->
+    <select id="countGameList" parameterType="com.example.gamereview.dto.GameSearchDTO"
+    resultType="int">
+    	SELECT COUNT(*)
+    	FROM GAME G
+    	<include refid="gameFilter" />
+    </select>
+    
+    <!-- 게임별 상세화면 조회 -->
+    <select id="selectGameById" parameterType="int"
+    resultType="com.example.gamereview.dto.GameDTO">
+    	SELECT G.GAME_ID,
+    		   G.GAME_NAME,
+    		   G.GAME_DESC,
+    		   G.GAME_RELEASE,
+    		   (SELECT GI.IMAGE_FILE
+    		    FROM GAME_IMAGE GI
+    		    WHERE GI.GAME_ID = G.GAME_ID
+    		    AND GI.IMAGE_TYPE = 'PLAY') PLAY_IMG,
+    		    <include refid="gameColumns" />
+    	FROM GAME G
+    	WHERE G.GAME_ID = #{gameId}
+    </select>
+    
+    <!-- 장르 -->
+    <select id="selectGenreList" resultType="com.example.gamereview.dto.GenreDTO">
+    	SELECT GENRE_ID, GENRE_NAME
+        FROM GENRE
+        ORDER BY GENRE_ID
+    </select>
+    
+    <!-- 플랫폼 -->
+    <select id="selectPlatformList" resultType="com.example.gamereview.dto.PlatformDTO">
+    	SELECT PLATFORM_ID, PLATFORM_NAME
+        FROM PLATFORM
+        ORDER BY PLATFORM_ID
+    </select>
+</mapper>

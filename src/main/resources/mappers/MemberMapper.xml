@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.example.gamereview.mapper.MemberMapper">
+	
+	<!-- 회원가입 -->
+	<insert id="insertMember">
+		INSERT INTO MEMBER(MEMBER_ID, MEMBER_LOGINID, MEMBER_PWD, MEMBER_NAME, MEMBER_BIRTH, MEMBER_PHONE)
+		VALUES(SEQ_MEMBER.NEXTVAL, #{memberLoginId}, #{memberPwd}, #{memberName}, #{memberBirth}, #{memberPhone})
+	</insert>
+	
+	<!-- 아이디 중복 여부 확인 -->
+	<select id="countByLoginId" resultType="int">
+		SELECT COUNT(*)
+		FROM MEMBER
+		WHERE MEMBER_LOGINID = #{loginId}
+	</select>
+	
+	<!-- 로그인 -->
+	<select id="selectByLoginIdAndPwd" resultType="com.example.gamereview.dto.MemberDTO">
+		SELECT MEMBER_ID,
+			   MEMBER_LOGINID,
+			   MEMBER_NAME,
+			   MEMBER_BIRTH,
+			   MEMBER_PHONE
+		FROM MEMBER
+		WHERE MEMBER_LOGINID = #{loginId}
+			AND MEMBER_PWD = #{pwd}
+	</select>
+</mapper>

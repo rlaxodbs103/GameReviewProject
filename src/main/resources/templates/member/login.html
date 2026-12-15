@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>로그인 | 게임 리뷰 커뮤니티</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="form-page">
+    <section class="card form-card">
+        <h1 class="form-title">로그인</h1>
+
+        <!-- 로그인 실패 시 오류 메시지 표시 (Controller의 FlashAttribute "error") -->
+        <p th:if="${error}" th:text="${error}" class="alert-error"></p>
+
+        <!--
+            action="/member/login" — POST /member/login 으로 폼 전송
+            method="post" — 비밀번호가 URL에 노출되지 않도록 반드시 POST 사용
+        -->
+        <form th:action="@{/member/login}" method="post" class="form-stack">
+
+            <div class="stack-label">
+                <label for="loginId">아이디</label>
+                <!--
+                    name="loginId" — MemberController @RequestParam("loginId") 와 일치해야 함
+                -->
+                <input type="text"
+                       id="loginId"
+                       name="loginId"
+                       class="field field-lg"
+                       placeholder="아이디를 입력하세요"
+                       autocomplete="username"
+                       required>
+            </div>
+
+            <div class="stack-label">
+                <label for="pwd">비밀번호</label>
+                <!--
+                    name="pwd" — MemberController @RequestParam("pwd") 와 일치해야 함
+                    type="password" — 입력 내용이 ●●●로 마스킹됨
+                -->
+                <input type="password"
+                       id="pwd"
+                       name="pwd"
+                       class="field field-lg"
+                       placeholder="비밀번호를 입력하세요"
+                       autocomplete="current-password"
+                       required>
+            </div>
+
+            <div class="form-buttons">
+                <a th:href="@{/member/join}" class="btn btn-outline btn-lg">회원가입</a>
+                <button type="submit" class="btn btn-primary btn-lg">로그인</button>
+            </div>
+
+        </form>
+    </section>
+</main>
+
+</body>
+</html>

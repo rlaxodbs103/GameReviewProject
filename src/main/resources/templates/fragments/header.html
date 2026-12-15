@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  공통 네비게이션 바
+  사용법: <header th:replace="~{fragments/header :: header}"></header>
+  세션의 loginMember(MemberDTO) 유무로 오른쪽 메뉴를 바꾼다.
+-->
+<header class="site-header" th:fragment="header">
+    <div class="header-inner">
+        <a class="logo" th:href="@{/game/list}">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+                <path d="M7 10v4M5 12h4"></path>
+                <circle cx="15.5" cy="11" r="0.8" fill="currentColor"></circle>
+                <circle cx="17.5" cy="13" r="0.8" fill="currentColor"></circle>
+            </svg>
+            게임 리뷰 커뮤니티
+        </a>
+
+        <!-- 비로그인 상태 -->
+        <nav class="header-menu" th:if="${session.loginMember == null}">
+            <a class="btn btn-text" th:href="@{/member/login}">로그인</a>
+            <a class="btn btn-primary" th:href="@{/member/join}">회원가입</a>
+        </nav>
+
+        <!-- 로그인 상태 -->
+        <nav class="header-menu" th:if="${session.loginMember != null}">
+            <span class="welcome">
+                <b th:text="${session.loginMember.memberLoginId}">아이디</b> 님 환영합니다
+            </span>
+            <a class="btn btn-outline" th:href="@{/member/logout}">로그아웃</a>
+        </nav>
+    </div>
+</header>
+
+</body>
+</html>

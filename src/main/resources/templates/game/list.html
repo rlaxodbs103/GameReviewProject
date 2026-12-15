@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>게임 목록 | 게임 리뷰 커뮤니티</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!--
+  화면 01 — 게임 목록 (메인)
+  URL: GET /game/list   접근 권한: 누구나
+
+  컨트롤러가 Model에 넣어야 하는 값
+  - gameList            : List<GameDTO>  (gameId, gameName, mainImg, genres, platforms, avgRating)
+                          genres / platforms 는 LISTAGG로 합친 문자열 (예: "액션, RPG")
+  - genreList           : List<GenreDTO>     (genreId, genreName)
+  - platformList        : List<PlatformDTO>  (platformId, platformName)
+  - selectedGenreIds    : List<Integer>  체크한 장르 (없으면 빈 리스트)
+  - selectedPlatformIds : List<Integer>  체크한 플랫폼 (없으면 빈 리스트)
+  - keyword             : String  (없으면 "")
+  - sort                : String  "name" | "rating"
+  - pageSize            : int     한 페이지에 보여 줄 게임 수 (5)
+  - currentPage         : int     현재 페이지 (1부터)
+  - totalPage           : int     전체 페이지 수 (게임이 없으면 0)
+  - totalCount          : int     조건에 맞는 게임 수
+
+  검색·필터·정렬·페이징을 모두 하나의 GET 폼으로 보낸다.
+  페이지 번호 버튼도 이 폼의 submit 버튼(name="page")이라서,
+  누르면 체크한 장르·플랫폼·검색어·정렬이 같이 전송되어 조건이 유지된다.
+-->
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+
+    <div class="page-title">
+        <h1>게임 목록</h1>
+        <span class="muted">총 <span th:text="${totalCount}">0</span>개</span>
+    </div>
+
+    <form id="gameSearchForm" th:action="@{/game/list}" method="get">
+
+        <!-- 검색 · 정렬 · 필터 -->
+        <section class="card filter-card">
+
+            <div class="filter-row">
+                <label class="search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+                    </svg>
+                    <input type="text" name="keyword" placeholder="게임 이름 검색"
+                           aria-label="게임 이름 검색" th:value="${keyword}">
+                </label>
+
+                <label class="sort-box">
+                    <span class="muted">정렬</span>
+                    <select name="sort" class="field" onchange="this.form.submit()">
+                        <option value="name" th:selected="${sort != 'rating'}">이름순</option>
+                        <option value="rating" th:selected="${sort == 'rating'}">별점순</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="filter-row align-start">
+                <span class="filter-label">장르</span>
+                <div class="chips">
+                    <label class="chip" th:each="genre : ${genreList}">
+                        <input type="checkbox" name="genreId"
+                               th:value="${genre.genreId}"
+                               th:checked="${#lists.contains(selectedGenreIds, genre.genreId)}"
+                               onchange="this.form.submit()">
+                        <span th:text="${genre.genreName}">장르</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="filter-row align-start">
+                <span class="filter-label">플랫폼</span>
+                <div class="chips">
+                    <label class="chip" th:each="platform : ${platformList}">
+                        <input type="checkbox" name="platformId"
+                               th:value="${platform.platformId}"
+                               th:checked="${#lists.contains(selectedPlatformIds, platform.platformId)}"
+                               onchange="this.form.submit()">
+                        <span th:text="${platform.platformName}">플랫폼</span>
+                    </label>
+                </div>
+                <div class="filter-buttons">
+                    <!-- 파라미터 없이 /game/list 로 이동 (th:onclick 에는 URL 문자열을 넣을 수 없어 링크로 작성) -->
+                    <a class="btn btn-outline btn-lg" th:href="@{/game/list}">초기화</a>
+                    <!-- 엔터를 치면 이 버튼(폼의 첫 번째 submit)이 눌린 것으로 처리되어 1페이지부터 검색 -->
+                    <button type="submit" class="btn btn-primary btn-lg">검색</button>
+                </div>
+            </div>
+
+            <p class="hint">장르는 선택한 항목을 모두 포함하는 게임, 플랫폼은 선택한 항목 중 하나라도 지원하는 게임을 보여 줍니다.</p>
+        </section>
+
+        <!-- 게임 테이블 -->
+        <section class="card table-card">
+            <div class="table-scroll">
+                <table class="game-table">
+                    <thead>
+                    <tr>
+                        <th class="col-no">번호</th>
+                        <th>게임 이름</th>
+                        <th class="col-genre">장르</th>
+                        <th class="col-platform">플랫폼</th>
+                        <th class="col-rating">평균 별점</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="game, stat : ${gameList}">
+                        <td class="col-no muted" th:text="${(currentPage - 1) * pageSize + stat.count}">1</td>
+                        <td>
+                            <a class="game-cell" th:href="@{/game/detail/{gameId}(gameId=${game.gameId})}">
+                                <!-- 대표 이미지(MAIN): static/images/games/{IMAGE_FILE}. 없거나 파일을 못 찾으면 첫 글자 칸 표시 -->
+                                <img class="game-thumb" th:if="${game.mainImg != null}"
+                                     th:src="@{/images/games/{file}(file=${game.mainImg})}"
+                                     alt="" loading="lazy"
+                                     onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+                                <span class="game-thumb placeholder" aria-hidden="true"
+                                      th:hidden="${game.mainImg != null}"
+                                      th:text="${#strings.substring(game.gameName, 0, 1)}">게</span>
+                                <span class="game-link" th:text="${game.gameName}">게임 이름</span>
+                            </a>
+                        </td>
+                        <td class="col-genre">
+                            <div class="tags" th:if="${game.genres != null}">
+                                <span class="tag" th:each="g : ${#strings.arraySplit(game.genres, ',')}"
+                                      th:text="${#strings.trim(g)}">장르</span>
+                            </div>
+                        </td>
+                        <td class="col-platform" th:text="${game.platforms}">플랫폼</td>
+                        <td class="col-rating">
+                            <span class="rating">
+                                <span class="star" aria-hidden="true">★</span>
+                                <span th:text="${#numbers.formatDecimal(game.avgRating, 1, 1)}">0.0</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(gameList)}">
+                        <td colspan="5" class="empty">조건에 맞는 게임이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 페이징: 5페이지씩 묶어서 표시 -->
+        <nav class="pagination" aria-label="페이지" th:if="${totalPage > 0}"
+             th:with="startPage=${((currentPage - 1) / 5) * 5 + 1},
+                      endPage=${startPage + 4 > totalPage ? totalPage : startPage + 4}">
+            <button type="submit" name="page" class="page-btn" aria-label="이전 페이지"
+                    th:value="${currentPage - 1}" th:disabled="${currentPage <= 1}">&lsaquo;</button>
+            <button type="submit" name="page"
+                    th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                    th:value="${i}" th:text="${i}"
+                    th:classappend="${i == currentPage} ? 'active'"
+                    th:attr="aria-current=${i == currentPage} ? 'page' : null"
+                    class="page-btn">1</button>
+            <button type="submit" name="page" class="page-btn" aria-label="다음 페이지"
+                    th:value="${currentPage + 1}" th:disabled="${currentPage >= totalPage}">&rsaquo;</button>
+        </nav>
+
+    </form>
+</main>
+
+</body>
+</html>

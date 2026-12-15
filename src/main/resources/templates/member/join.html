@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>회원가입 | 게임 리뷰 커뮤니티</title>
+    <!-- static의 css폴더 -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="form-page">
+    <section class="card form-card wide">
+        <h1 class="form-title">회원가입</h1>
+
+        <!-- 가입 실패 시 오류 메시지 표시
+             Controller에서 넘겨준 errorMsg(FlashAttribute)가 존재한다면 에러 메세지 출력
+             (중복 확인 안 함 / 빈 항목 있음 / 이미 사용 중인 아이디)
+        -->
+        <p th:if="${errorMsg}" class="alert-error" th:text="${errorMsg}"></p>
+
+        <!--
+            action="/member/join" — POST /member/join 으로 폼 전송
+            폼의 각 input name 속성값이 MemberDTO 필드명과 일치해야
+            Spring이 자동으로 MemberDTO 객체에 값을 채워줌
+            onsubmit="return checkJoin()" — 가입하기를 누르면 join.js 의 checkJoin() 실행
+                                            false 를 돌려받으면 폼 전송 취소 (중복 확인 안 한 경우)
+        -->
+        <form th:action="@{/member/join}" method="post" class="form-stack" onsubmit="return checkJoin()">
+
+            <div class="stack-label">
+                <label for="memberLoginId">아이디 (닉네임)</label>
+                <div class="input-with-btn">
+                    <!-- name="memberLoginId" → MemberDTO.memberLoginId -->
+                    <input type="text"
+                           id="memberLoginId"
+                           name="memberLoginId"
+                           class="field field-lg"
+                           placeholder="아이디를 입력하세요"
+                           maxlength="50"
+                           oninput="resetIdCheck()"
+                           required>
+                    <!-- oninput — 아이디를 고칠 때마다 resetIdCheck() 실행 (다시 확인해야 가입 가능) -->
+                    <!-- type="button" — 누르면 폼 제출이 아니라 checkLoginId() 가 비동기로 중복 확인 -->
+                    <button type="button" class="btn btn-outline-primary btn-lg" onclick="checkLoginId()">중복 확인</button>
+                </div>
+                <!-- 중복 확인 결과 문구 (join.js 가 내용을 바꿈) -->
+                <span id="checkIdMsg" class="field-msg">리뷰 작성자 이름으로 표시되며, 가입 후에는 바꿀 수 없습니다.</span>
+            </div>
+
+            <div class="stack-label">
+                <label for="memberPwd">비밀번호</label>
+                <!-- name="memberPwd" → MemberDTO.memberPwd -->
+                <input type="password"
+                       id="memberPwd"
+                       name="memberPwd"
+                       class="field field-lg"
+                       placeholder="비밀번호를 입력하세요"
+                       required>
+            </div>
+
+            <div class="stack-label">
+                <label for="memberName">이름</label>
+                <!-- name="memberName" → MemberDTO.memberName -->
+                <input type="text"
+                       id="memberName"
+                       name="memberName"
+                       class="field field-lg"
+                       placeholder="이름을 입력하세요"
+                       maxlength="100"
+                       required>
+            </div>
+
+            <div class="stack-label">
+                <label for="memberBirth">생년월일</label>
+                <!-- name="memberBirth" → MemberDTO.memberBirth (LocalDate, "yyyy-MM-dd" 형식으로 전송됨) -->
+                <input type="date"
+                       id="memberBirth"
+                       name="memberBirth"
+                       class="field field-lg"
+                       required>
+            </div>
+
+            <div class="stack-label">
+                <label for="memberPhone">전화번호</label>
+                <!-- name="memberPhone" → MemberDTO.memberPhone (필수 항목) -->
+                <input type="tel"
+                       id="memberPhone"
+                       name="memberPhone"
+                       class="field field-lg"
+                       placeholder="010-0000-0000"
+                       maxlength="20"
+                       required>
+            </div>
+
+            <p class="muted small">모든 항목은 필수입니다.</p>
+
+            <div class="form-buttons">
+                <a th:href="@{/member/login}" class="btn btn-outline btn-lg">로그인으로 이동</a>
+                <button type="submit" class="btn btn-primary btn-lg">가입하기</button>
+            </div>
+
+        </form>
+    </section>
+</main>
+
+<!-- 중복 확인 · 가입 전 확인 함수 (checkLoginId, resetIdCheck, checkJoin) -->
+<script th:src="@{/js/join.js}"></script>
+</body>
+</html>
