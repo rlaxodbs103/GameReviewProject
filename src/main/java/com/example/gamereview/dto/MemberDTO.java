@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class MemberDTO {
 
-	private int memberId;
+	private Integer memberId;
 	private String memberLoginId;
 	private String memberPwd;
 	private String memberName;

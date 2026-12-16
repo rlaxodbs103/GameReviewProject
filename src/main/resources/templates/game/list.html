@@ -117,9 +117,9 @@
                         <td class="col-no muted" th:text="${(currentPage - 1) * pageSize + stat.count}">1</td>
                         <td>
                             <a class="game-cell" th:href="@{/game/detail/{gameId}(gameId=${game.gameId})}">
-                                <!-- 대표 이미지(MAIN): static/images/games/{IMAGE_FILE}. 없거나 파일을 못 찾으면 첫 글자 칸 표시 -->
+                                <!-- 대표 이미지(MAIN): static/images/{IMAGE_FILE}. 없거나 파일을 못 찾으면 첫 글자 칸 표시 -->
                                 <img class="game-thumb" th:if="${game.mainImg != null}"
-                                     th:src="@{/images/games/{file}(file=${game.mainImg})}"
+                                     th:src="@{/images/{file}(file=${game.mainImg})}"
                                      alt="" loading="lazy"
                                      onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
                                 <span class="game-thumb placeholder" aria-hidden="true"

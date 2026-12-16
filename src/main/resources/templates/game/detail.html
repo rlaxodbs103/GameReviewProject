@@ -62,17 +62,17 @@
             </div>
         </div>
 
-        <!-- 플레이 이미지(PLAY): static/images/games/{IMAGE_FILE}.
+        <!-- 플레이 이미지(PLAY): static/images/{IMAGE_FILE}.
              플레이 이미지가 없으면 대표 이미지(MAIN)를, 둘 다 없거나 파일을 못 찾으면 자리 표시를 보여 준다 -->
         <th:block th:with="detailImg=${game.playImg != null ? game.playImg : game.mainImg}">
             <img class="game-image" th:if="${detailImg != null}"
-                 th:src="@{/images/games/{file}(file=${detailImg})}" th:alt="|${game.gameName} 플레이 화면|"
+                 th:src="@{/images/{file}(file=${detailImg})}" th:alt="|${game.gameName} 플레이 화면|"
                  onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
             <div class="game-image placeholder" th:hidden="${detailImg != null}">게임 이미지 준비 중</div>
         </th:block>
 
         <div class="release">
-            출시일&nbsp;<strong th:text="${#temporals.format(game.gameRelease, 'yyyy.MM.dd')}">2000.01.01</strong>
+            출시일&nbsp;<strong th:text="${game.gameRelease}">2000.01.01</strong>
         </div>
         <div class="desc-label">게임 설명</div>
         <p class="game-desc" th:text="${game.gameDesc}">게임 설명</p>
@@ -147,8 +147,7 @@
                 <div class="review-writer">
                     <strong class="review-author" th:text="${review.memberLoginId}">아이디</strong>
                     <span class="badge-mine" th:if="${mine}">내 리뷰</span>
-                    <span class="review-date muted small"
-                          th:text="${#temporals.format(review.reviewDate, 'yyyy.MM.dd')}">2026.01.01</span>
+                    <span class="review-date muted small" th:text="${review.reviewDate}">2026.01.01</span>
                 </div>
                 <div class="review-score">
                     <span>플레이 시간 <b class="review-playtime" th:text="${review.reviewPlaytime}">0</b>시간</span>

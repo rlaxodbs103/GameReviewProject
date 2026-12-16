@@ -7,12 +7,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ReviewDTO {
 
-	private int reviewId;
+	private Integer reviewId;
 	private int reviewPlaytime;
 	private int reviewRating;
 	private String reviewContent;
 	private String reviewDate;
 	
-	private int gameId;
-	private int memberId;
+	private Integer gameId;
+	private Integer memberId;
 }

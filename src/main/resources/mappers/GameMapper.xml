@@ -85,7 +85,7 @@
     	SELECT G.GAME_ID,
     		   G.GAME_NAME,
     		   G.GAME_DESC,
-    		   G.GAME_RELEASE,
+    		   TO_CHAR(G.GAME_RELEASE, 'YYYY.MM.DD') AS GAME_RELEASE,
     		   (SELECT GI.IMAGE_FILE
     		    FROM GAME_IMAGE GI
     		    WHERE GI.GAME_ID = G.GAME_ID

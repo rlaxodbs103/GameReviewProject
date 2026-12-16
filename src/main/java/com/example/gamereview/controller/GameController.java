@@ -14,6 +14,7 @@ import com.example.gamereview.dto.GameDTO;
 import com.example.gamereview.dto.GameSearchDTO;
 import com.example.gamereview.dto.MemberDTO;
 import com.example.gamereview.service.GameService;
+import com.example.gamereview.service.ReviewService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -22,6 +23,9 @@ public class GameController {
 	
 	@Autowired
 	private GameService gameService;
+	
+	@Autowired
+	private ReviewService reviewService;
 	
 	@GetMapping("/")
 	public String home() {
@@ -80,12 +84,25 @@ public class GameController {
 			return "redirect:/game/list";   // 없는 게임이면 목록으로
 		}
 		
-		MemberDTO loginMember = (MemberDTO)session.getAttribute("loginMember");
-		model.addAttribute("game", game);
-		
-		return "game/detail";
-	}
-	
-	
-	
+		// 리뷰 수, 평균 별점, 페이지 수
+		int reviewCount = reviewService.getReviewCount(gameId);
+		int totalPage = reviewService.getTotalPage(reviewCount);
+		page = Math.max(1, Math.min(page, Math.max(totalPage, 1)));   // 1 ~ 마지막 페이지 사이로
+
+		// 로그인 회원이 이 게임에 리뷰를 썼는지 (비회원이면 false)
+		// -> 화면에서 입력 폼 대신 "이미 리뷰를 작성했습니다" 표시
+		MemberDTO loginMember = (MemberDTO) session.getAttribute("loginMember");
+		boolean myReviewExists = loginMember != null
+				&& reviewService.hasMyReview(gameId, loginMember.getMemberId());
+
+			model.addAttribute("game", game);
+			model.addAttribute("avgRating", reviewService.getAvgRating(gameId));
+			model.addAttribute("reviewCount", reviewCount);
+			model.addAttribute("myReviewExists", myReviewExists);
+			model.addAttribute("reviewList", reviewService.getReviewList(gameId, page));
+			model.addAttribute("currentPage", page);
+			model.addAttribute("totalPage", totalPage);
+			return "game/detail";
+		}
+
 }
