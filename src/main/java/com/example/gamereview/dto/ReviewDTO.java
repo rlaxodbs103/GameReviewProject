@@ -15,4 +15,6 @@ public class ReviewDTO {
 	
 	private Integer gameId;
 	private Integer memberId;
+	
+	private String memberLoginId;
 }

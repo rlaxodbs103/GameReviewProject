@@ -5,10 +5,12 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.gamereview.dto.MemberDTO;
@@ -23,6 +25,25 @@ public class ReviewController {
 	
 	@Autowired
 	private ReviewService reviewService;
+	
+//	리뷰 목록 페이지 이동 GET /review/list?gameId=3&page=2
+	@GetMapping("/list")
+	public Map<String, Object> list(@RequestParam("gameId") int gameId,
+			@RequestParam(name = "page", defaultValue = "1") int page) {
+
+		int reviewCount = reviewService.getReviewCount(gameId);
+		int totalPage = reviewService.getTotalPage(reviewCount);
+		page = Math.max(1, Math.min(page, Math.max(totalPage, 1)));
+
+		Map<String, Object> result = new HashMap<>();
+		result.put("success", true);
+		result.put("reviews", reviewService.getReviewList(gameId, page));
+		result.put("currentPage", page);
+		result.put("totalPage", totalPage);
+		result.put("reviewCount", reviewCount);
+		result.put("avgRating", reviewService.getAvgRating(gameId));
+		return result;
+	}
 	
 //	리뷰 등록 POST /review/write
 	@PostMapping("/write")

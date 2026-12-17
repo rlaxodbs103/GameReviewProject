@@ -60,7 +60,7 @@
     	FROM GAME G
     	<include refid="gameFilter" />
     	<choose>
-    		<when test="'sort'=='rating'">
+    		<when test="sort=='rating'">
     			ORDER BY AVG_RATING DESC, G.GAME_NAME ASC
     		</when>
     		<otherwise>
