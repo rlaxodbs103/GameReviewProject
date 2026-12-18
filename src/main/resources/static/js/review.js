@@ -284,5 +284,6 @@ async function deleteReview(btn){
 	}
 }
 
-
+renderPaging(parseInt(document.getElementById('currentPage').value),
+			 parseInt(document.getElementById('totalPage').value));
 
