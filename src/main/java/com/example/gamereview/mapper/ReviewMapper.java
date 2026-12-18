@@ -33,5 +33,5 @@ public interface ReviewMapper {
 	void updateReview(ReviewDTO reviewDTO);
 	
 //	리뷰 삭제
-	void deleteReview(@Param("reveiwId") int reviewId, @Param("memberId") int memberId);
+	void deleteReview(@Param("reviewId") int reviewId, @Param("memberId") int memberId);
 }

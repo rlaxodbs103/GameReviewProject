@@ -70,8 +70,8 @@
 	<!-- 리뷰 수정 UPDATE 작성자 본인만 -->
 	<update id="updateReview">
 		UPDATE REVIEW
-		SET REVIEW_PLAYTIME = #{reviewPlaytime}
-			REVIEW_RATING = #{reviewRating}
+		SET REVIEW_PLAYTIME = #{reviewPlaytime},
+			REVIEW_RATING = #{reviewRating},
 			REVIEW_CONTENT = #{reviewContent}
 		WHERE REVIEW_ID = #{reviewId}
 		AND MEMBER_ID = #{memberId}

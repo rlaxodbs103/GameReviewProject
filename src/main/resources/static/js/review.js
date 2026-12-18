@@ -215,7 +215,74 @@ async function submitReview(){
 // POST /review/update/{reviewId}
 async function updateReview(btn){
 	const card = btn.closest('.review-card');
+	const reviewId = card.dataset.reviewId;
 	
+	const playtime = card.querySelector('.edit-playtime').value;
+	const rating = card.querySelector('.edit-rating').value;
+	const content = card.querySelector('.edit-content').value.trim();
+	
+	if(!playtime || !rating || !content){
+		alert('플레이 시간, 별점, 리뷰 내용을 모두 입력해주세요.');
+		return;
+	}
+	
+	try{
+		const response = await fetch('/review/update/' + reviewId,{
+			method : 'POST',
+			headers : {'Content-Type' : 'application/json'},
+			body : JSON.stringify({
+				reviewPlaytime : parseInt(playtime),
+				reviewRating : parseInt(rating),
+				reviewContent : content
+			})
+		});
+		
+		const result = await response.json();
+		
+		if(result.success){
+			loadReviews(currentPage);
+		}else{
+			alert(result.message || '리뷰 수정에 실패했습니다.')
+			if(result.loginRequired) location.href = '/member/login';
+		}
+		
+	}catch(error){
+		alert('오류가 발생했습니다.')
+		console.log(error);
+	}
 }
+
+// 리뷰 삭제(Ajax) - 삭제 버튼을 누르면 confirm 후 삭제
+async function deleteReview(btn){
+	if(!confirm('리뷰를 삭제하시겠습니까?')){
+		return;
+	}
+	
+	const reviewId = btn.closest('.review-card').dataset.reviewId;
+	
+	try{
+		const response = await fetch('/review/delete/' + reviewId,{
+			method : 'POST'
+		});
+		
+		const result = await response.json();
+		
+		// 삭제 성공 시, 다시 리뷰 입력 폼 표시
+		if(result.success){
+			document.getElementById('reviewForm').hidden = false;
+			document.getElementById('writtenBox').hidden = true;
+			
+			loadReviews(currentPage);
+		}else{
+			alert(result.message || '리뷰 삭제에 실패했습니다.');
+			if(result.loginRequired) location.href = '/member/login';
+		}
+		
+	}catch(error){
+		alert('오류가 발생했습니다.')
+		console.log(error);
+	}
+}
+
 
 
